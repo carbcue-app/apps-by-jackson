@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinterest OAuth callback – Timeless Publications Poster</title>
+<style>
+  body{font-family:Georgia,serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#222}
+  label{display:block;font-weight:bold;margin-top:1rem}
+  textarea{width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:.9rem;padding:.5rem;min-height:4.5rem}
+  button{margin-top:.4rem;padding:.35rem .8rem}
+  .err{color:#8a1f1f}
+  .ok{color:#1f5a2e}
+  .hint{color:#555;font-size:.95rem}
+</style>
+</head>
+<body>
+<h1>Pinterest authorization callback</h1>
+<p>This page is the OAuth redirect for Timeless Publications Poster. It only displays the values Pinterest sent back in the address bar so you can copy them into the poster script. Nothing is stored or sent anywhere else.</p>
+<p class="hint">Do not paste these values into a public chat. The authorization code can be used once, for a short time, to finish the login.</p>
+
+<p id="status"></p>
+
+<label for="code">code</label>
+<textarea id="code" readonly></textarea>
+<button type="button" id="copy-code">Copy code</button>
+
+<label for="state">state</label>
+<textarea id="state" readonly></textarea>
+<button type="button" id="copy-state">Copy state</button>
+
+<p id="copied" class="ok" hidden></p>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code") || "";
+  if (code.slice(-2) === "#_") code = code.slice(0, -2);
+  var state = params.get("state") || "";
+  var error = params.get("error");
+  var errorDescription = params.get("error_description");
+  document.getElementById("code").value = code;
+  document.getElementById("state").value = state;
+  var status = document.getElementById("status");
+  if (error) {
+    status.className = "err";
+    status.textContent = "Authorization was not granted. " +
+      error + (errorDescription ? " — " + errorDescription.replace(/\+/g, " ") : "");
+  } else if (!code) {
+    status.className = "err";
+    status.textContent = "No authorization code was found in the URL.";
+  } else {
+    status.className = "ok";
+    status.textContent = "Authorization code received. Copy the values below.";
+  }
+  function bind(btnId, fieldId, label) {
+    document.getElementById(btnId).addEventListener("click", function () {
+      var value = document.getElementById(fieldId).value;
+      if (!value) return;
+      navigator.clipboard.writeText(value).then(function () {
+        var note = document.getElementById("copied");
+        note.hidden = false;
+        note.textContent = "Copied " + label + ".";
+      });
+    });
+  }
+  bind("copy-code", "code", "code");
+  bind("copy-state", "state", "state");
+})();
+</script>
+</body>
+</html>
